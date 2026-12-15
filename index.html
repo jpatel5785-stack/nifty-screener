@@ -578,7 +578,9 @@ async function cmLoad(){
  if(!CH.sym)return;cmMsgShow('Loading '+CH.sym+' · '+CH.tf+' candles…');
  try{
   let candles=null;
-  try{const r=await fetch('/api/chart?sym='+encodeURIComponent(CH.sym)+'&tf='+encodeURIComponent(CH.tf));if(r.ok){const j=await r.json();if(j.candles&&j.candles.length)candles=j.candles;}}catch(e){}
+  const _u='candles/'+encodeURIComponent(CH.sym)+'_'+CH.tf+'.json';
+  try{const r=await fetch(_u,{cache:'no-store'});if(r.ok){const a=await r.json();if(Array.isArray(a)&&a.length)candles=a;}}catch(e){}
+  if(!candles){try{const r=await fetch('/api/chart?sym='+encodeURIComponent(CH.sym)+'&tf='+encodeURIComponent(CH.tf));if(r.ok){const j=await r.json();if(j.candles&&j.candles.length)candles=j.candles;}}catch(e){}}
   if(!candles)candles=await cmYahooCandles();
   CH.candles=candles;cmIndicators();cmLoadDrawings();CH.sel=-1;CH.pending=null;cmResetView();
   const s=STOCKS.find(x=>x.sym===CH.sym),last=CH.candles[CH.candles.length-1];
