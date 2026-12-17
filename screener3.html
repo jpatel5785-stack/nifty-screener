@@ -354,6 +354,7 @@ async function loadLive(force){
   liveBadge();
 }
 $('refreshBtn').onclick=()=>{loadLive(true);refreshMarket();};
+try{if(window.LIVE_SNAPSHOT&&window.LIVE_SNAPSHOT.market&&window.LIVE_SNAPSHOT.market.length)renderMarket(window.LIVE_SNAPSHOT.market);}catch(e){}
 refreshMarket();setInterval(refreshMarket,60000);
 const runBtn=$('runBtn');
 runBtn.onclick=async()=>{runBtn.disabled=true;const old=runBtn.textContent;runBtn.textContent='Running\u2026 fetching live data';
