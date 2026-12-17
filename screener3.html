@@ -600,9 +600,18 @@ async function cmLoad(){
  try{
   let candles=null;
   const _u='candles/'+encodeURIComponent(CH.sym)+'_'+CH.tf+'.json';
-  try{const r=await fetch(_u,{cache:'no-store'});if(r.ok){const a=await r.json();if(Array.isArray(a)&&a.length)candles=a;}}catch(e){}
-  if(!candles){try{const r=await fetch('/api/chart?sym='+encodeURIComponent(CH.sym)+'&tf='+encodeURIComponent(CH.tf));if(r.ok){const j=await r.json();if(j.candles&&j.candles.length)candles=j.candles;}}catch(e){}}
-  if(!candles)candles=await cmYahooCandles();
+  let stat=null;
+  try{const r=await fetch(_u,{cache:'no-store'});if(r.ok){const a=await r.json();if(Array.isArray(a)&&a.length)stat=a;}}catch(e){}
+  // Static file is a fallback only: if its last candle is stale (older than 30h) fetch live first.
+  const fresh=t=>{const age=(Date.now()/1000)-t;return age<30*3600||t>(Date.now()/1000)+3600;};
+  const stale=stat;
+  if(stat&&stat.length&&!fresh(stat[stat.length-1].t))stat=null;
+  if(stat){candles=stat;}
+  else{
+    try{const r=await fetch('/api/chart?sym='+encodeURIComponent(CH.sym)+'&tf='+encodeURIComponent(CH.tf));if(r.ok){const j=await r.json();if(j.candles&&j.candles.length)candles=j.candles;}}catch(e){}
+    if(!candles){try{candles=await cmYahooCandles();}catch(e){}}
+    if(!candles)candles=stale||null; // last resort: stale static file
+  }
   CH.candles=candles;cmIndicators();cmLoadDrawings();CH.sel=-1;CH.pending=null;cmResetView();
   const s=STOCKS.find(x=>x.sym===CH.sym),last=CH.candles[CH.candles.length-1];
   document.getElementById('cmTitle').innerHTML=CH.sym+(s?' <small>'+s.name+' · ₹'+cmFmtP(last.c)+' · '+cmFmtT(last.t)+' IST · '+CH.candles.length+' candles</small>':'');
