@@ -167,7 +167,7 @@ function useLiveData(payload){
     mcap:s.mcap,pe:s.pe,roe:s.roe,roce:s.roce,div:s.div,hi:s.hi52,lo:s.lo52,
     rsi:null,del:null,de:null,epsG:null,revG:null,asOf:s.asOf,
     fiiNow:s.fiiNow,fiiPrev:s.fiiPrev,fiiQNow:s.fiiQNow,fiiQPrev:s.fiiQPrev,fiiDelta:(s.fiiNow!=null&&s.fiiPrev!=null)?+(s.fiiNow-s.fiiPrev).toFixed(2):null,rules:s.rules2,passCount:s.passCount2,isScreener2:s.passCount2===4}));
-  window.LIVE_META={at:payload.generated_at,source:payload.source};window.TODAY_RECS=payload.todayRecs||null;renderRecs();renderTopMovers();if(window.renderMarketForSnapshot)window.renderMarketForSnapshot(payload.market);
+  window.LIVE_META={at:payload.generated_at,source:payload.source};window.TODAY_RECS=payload.todayRecs||null;renderRecs();renderTopMovers();if(typeof renderMarket==='function'&&payload.market&&payload.market.length)renderMarket(payload.market);
   return true;
 }
 if(window.LIVE_SNAPSHOT)useLiveData(window.LIVE_SNAPSHOT);
@@ -330,7 +330,6 @@ async function refreshMarket(){
     const ok=out.filter(Boolean); if(ok.length) renderMarket(ok);
   }catch(e){}
 }
-window.renderMarketForSnapshot=m=>{if(m&&m.length)renderMarket(m)};
 
 function liveBadge(){
   const m=window.LIVE_META;
